@@ -85,6 +85,11 @@ async function captureFromSource(
       const seeked = once(video, 'seeked', () => decodeError('Seeking the video failed.'))
       video.currentTime = target
       await seeked
+      // Safari with preload=metadata fires `seeked` for a no-op seek (e.g. to 0) without decoding
+      // a frame, so drawImage would paint black. Wait for the current frame's data.
+      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+        await once(video, 'loadeddata', () => decodeError('The video frame could not be decoded.'))
+      }
       await nextPaint()
 
       if (!video.videoWidth || !video.videoHeight) {
