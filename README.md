@@ -70,6 +70,7 @@ A **Generate poster** / **Regenerate poster** button appears next to the field i
 ## Behavior
 
 - **Automatic mode** runs when the video is added or replaced during the editing session, and replaces any existing poster. It never runs when a document is first opened, on read-only fields, or while another generation is running.
+- Generated posters are tagged (`source` on the image asset) with their video and capture settings. Generating again for the same video and settings reuses that asset instead of uploading a duplicate. If the poster asset was deleted, the next run creates a new one. Posters made before this tagging existed are not matched.
 - Replaced posters are not deleted; the old image asset stays in the dataset until you clean it up.
 
 ## Limits
@@ -77,6 +78,10 @@ A **Generate poster** / **Regenerate poster** button appears next to the field i
 - Only videos added through the Studio form get posters. Videos uploaded through the API or the Media Library do not.
 - Only codecs the browser can decode work (for example HEVC `.mov` files often fail outside Safari). Failures show an error toast and the form stays usable.
 - The Studio origin must be allowed by the project's CORS settings, which it will be for any working Studio. If the CDN refuses a direct read, the plugin downloads the file and reads the frame from that copy.
+
+## Update
+
+When an already-existing video is selected as a value, the plugin previously would generate a redundant poster image. It will now look up the existing poster.
 
 ## License
 

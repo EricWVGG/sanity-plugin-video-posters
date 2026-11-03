@@ -6,12 +6,14 @@ import type {ResolvedVideoPosterOptions} from './types'
 const upload = vi.fn()
 const push = vi.fn()
 const captureFrame = vi.fn()
+const fetch = vi.fn()
 
 vi.mock('sanity', () => ({
   set: (value: unknown) => ({set: value}),
   useClient: () => ({
     config: () => ({projectId: 'proj', dataset: 'production'}),
     assets: {upload},
+    fetch: (...args: unknown[]) => fetch(...args),
   }),
 }))
 vi.mock('@sanity/ui/toast', () => ({useToast: () => ({push})}))
@@ -43,6 +45,7 @@ const frame = {blob: new Blob(['x']), format: 'webp' as const}
 
 beforeEach(() => {
   vi.clearAllMocks()
+  fetch.mockResolvedValue(null)
   upload.mockImplementation(async (_t, _b, {filename}) => ({_id: `image-${filename}`}))
 })
 
@@ -59,11 +62,49 @@ describe('useGeneratePoster', () => {
     )
     expect(upload).toHaveBeenCalledWith('image', frame.blob, {
       filename: `${hash('a')}-poster.webp`,
+      source: {name: 'sanity-plugin-video-posters', id: `${hash('a')}:1:800:webp:0.9`},
     })
     expect(onChange).toHaveBeenCalledWith({
       set: {_type: 'image', asset: {_type: 'reference', _ref: `image-${hash('a')}-poster.webp`}},
     })
     expect(result.current.isGenerating).toBe(false)
+  })
+
+  it('reuses an existing poster without capturing or uploading', async () => {
+    fetch.mockResolvedValue('image-existing')
+    const onChange = vi.fn()
+    const {result} = renderHook(() => useGeneratePoster(options, onChange))
+    await act(() => result.current.generate(refA))
+
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('sanity.imageAsset'), {
+      name: 'sanity-plugin-video-posters',
+      id: `${hash('a')}:1:800:webp:0.9`,
+    })
+    expect(captureFrame).not.toHaveBeenCalled()
+    expect(upload).not.toHaveBeenCalled()
+    expect(onChange).toHaveBeenCalledWith({
+      set: {_type: 'image', asset: {_type: 'reference', _ref: 'image-existing'}},
+    })
+  })
+
+  it('looks up a different key when the settings differ', async () => {
+    captureFrame.mockResolvedValue(frame)
+    const {result} = renderHook(() => useGeneratePoster({...options, offset: 5}, vi.fn()))
+    await act(() => result.current.generate(refA))
+    expect(fetch).toHaveBeenCalledWith(expect.any(String), {
+      name: 'sanity-plugin-video-posters',
+      id: `${hash('a')}:5:800:webp:0.9`,
+    })
+  })
+
+  it('still generates when the lookup fails', async () => {
+    fetch.mockRejectedValue(new Error('offline'))
+    captureFrame.mockResolvedValue(frame)
+    const onChange = vi.fn()
+    const {result} = renderHook(() => useGeneratePoster(options, onChange))
+    await act(() => result.current.generate(refA))
+    expect(upload).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledTimes(1)
   })
 
   it('names the file after the format actually produced', async () => {
@@ -72,6 +113,7 @@ describe('useGeneratePoster', () => {
     await act(() => result.current.generate(refA))
     expect(upload).toHaveBeenCalledWith('image', frame.blob, {
       filename: `${hash('a')}-poster.jpg`,
+      source: {name: 'sanity-plugin-video-posters', id: `${hash('a')}:1:800:webp:0.9`},
     })
   })
 
@@ -104,10 +146,11 @@ describe('useGeneratePoster', () => {
       await done
     })
 
-    expect(captureFrame).toHaveBeenCalledTimes(2)
+    expect(captureFrame).toHaveBeenCalledTimes(1)
     expect(upload).toHaveBeenCalledTimes(1)
     expect(upload).toHaveBeenCalledWith('image', frame.blob, {
       filename: `${hash('b')}-poster.webp`,
+      source: {name: 'sanity-plugin-video-posters', id: `${hash('b')}:1:800:webp:0.9`},
     })
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange).toHaveBeenCalledWith({

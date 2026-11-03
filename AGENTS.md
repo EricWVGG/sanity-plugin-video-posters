@@ -15,6 +15,7 @@ Fills an `image` field with a frame from a sibling `file` (video) field, entirel
 | `plugin.tsx` | `definePlugin`. A `form.components.input` resolver wraps image fields that have `options.videoPoster` in `VideoPosterInput`; all others render the default. |
 | `resolveConfig.ts` | Merges defaults, plugin config and field options, and validates them. |
 | `shouldAutoGenerate.ts` | Pure decision for the automatic trigger. Unit-tested; keep logic here, not in the component. |
+| `posterSource.ts` | Pure key (`source.name`/`source.id`) stored on uploaded posters and queried to reuse them. The id must include every pixel-affecting option (offset, maxWidth, format, quality). |
 | `VideoPosterInput.tsx` | Renders the default input plus the button. Reads the sibling video ref with `useFormValue`; a `useRef` records the previous ref so mount never fires. |
 | `useGeneratePoster.ts` | Builds the CDN URL (`@sanity/asset-utils`), calls `captureFrame`, uploads with `client.assets.upload`, sets the field. An in-flight ref prevents overlapping runs. |
 | `captureFrame.ts` | Hidden `<video>` → canvas → blob. Tries the CDN URL with `crossOrigin='anonymous'`; on a load error or tainted canvas it retries via a downloaded blob URL. |
