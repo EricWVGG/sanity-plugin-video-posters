@@ -29,9 +29,11 @@ Fills an `image` field with a frame from a sibling `file` (video) field, entirel
 
 ## Testing in a Studio
 
-`dev/studio/` is a Studio connected to the test project `ypmzefjz` (dataset `production`). The project ID is not secret. Don't commit tokens, `.env.local` files or claim links.
+`../test-studio/` is a Studio connected to the test project `ypmzefjz` (dataset `production`). The project ID is not secret. Don't commit tokens, `.env.local` files or claim links.
 
-1. `cd dev/studio && npm install && npm run install-plugin && npm run dev` (port 3333, which the project's CORS list allows).
+The test studio is shared with another project called `sanity-advanced-validators`. These two packages should keep their own distinct schema files for their respective tests.
+
+1. `cd ../test-studio && npm install && npm run install-plugin && npm run dev` (port 3333, which the project's CORS list allows).
 2. Sign in with a Sanity account that is a member of the project, and open a new Clip.
 3. Check: automatic poster (WebP); manual mode needs the button; the JPEG field uses a 1s offset; the PNG field inside the `items` array; replacing the video regenerates the poster; reopening an old document generates nothing; an undecodable file shows an error toast.
 
