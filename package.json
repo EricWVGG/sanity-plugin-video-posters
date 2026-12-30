@@ -1,6 +1,6 @@
 {
   "name": "sanity-plugin-video-posters",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Generates poster images for Sanity video file fields, in the browser.",
   "repository": {
     "type": "git",
