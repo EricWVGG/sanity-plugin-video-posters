@@ -11,6 +11,9 @@ importers:
       '@sanity/asset-utils':
         specifier: ^2.3.0
         version: 2.3.0
+      '@sanity/ui':
+        specifier: ^4.4.16
+        version: 4.4.18(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
     devDependencies:
       '@sanity/pkg-utils':
         specifier: 10.4.4
@@ -18,9 +21,6 @@ importers:
       '@sanity/plugin-kit':
         specifier: ^4.0.20
         version: 4.0.20(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@types/babel__core@7.20.5)(@types/node@26.6.5)(eslint@10.12.0(jiti@2.7.0))(typescript@5.9.3)
-      '@sanity/ui':
-        specifier: ^4.4.18
-        version: 4.4.18(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
