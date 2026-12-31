@@ -1,6 +1,6 @@
 import {Box, Button, Flex} from '@sanity/ui'
 import {useEffect, useRef} from 'react'
-import styled from 'styled-components'
+import {styled} from 'styled-components'
 import {useFormValue, type ObjectInputProps} from 'sanity'
 import {shouldAutoGenerate} from './shouldAutoGenerate'
 import type {ResolvedVideoPosterOptions} from './types'
